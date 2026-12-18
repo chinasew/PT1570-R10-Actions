@@ -81,26 +81,33 @@ fi
 echo "STEP: feeds install -a"
 ./scripts/feeds install -a
 
-echo "STEP: drop ghost msd_lite dep from IPTV v2 (package does not exist in any feed)"
-# luci-app-rtl9617c-iptv-v2 >= 2.2.0-r3 (crysister 29eeb921, 2026-12-14)
-# declares +msd_lite as a hard DEPENDS, but no feed provides a package named
-# `msd_lite` (openwrt/packages only has `udpxy`). apk then aborts with
-# "msd_lite (no such package)". The real MSD hub is the built-in
-# `rtl9617c-iptv-msd` (kept in DEPENDS). Strip only the ghost token; keep
-# udpxy/rtp2httpd/rtl9617c-iptv-msd. Idempotent + hard-assert.
+echo "STEP: reconcile IPTV v2 msd_lite dep (vendored since crysister 34d9e77)"
+# crysister/rtl9617c-packages 34d9e77 (2026-12-18) vendors msd_lite + rtp2httpd
+# recipes and bumps IPTV v2 to >= 2.2.0-r5, where msd_lite/rtp2httpd/udpxy are
+# CONDITIONAL deps (+PACKAGE_..._WITH_MSD_LITE:msd_lite), not hard +msd_lite.
+# So: if msd_lite is vendored in the feed, the conditional dep is legitimate —
+# leave it alone (only assert the built-in msd hub survives). If NOT vendored
+# (older baseline), fall back to stripping the old ghost hard-dep token.
+# Idempotent, forward+backward compatible.
 IPTV_MK="feeds/rtl9617c/luci-app-rtl9617c-iptv-v2/Makefile"
+MSD_OK=0
+[ -f "feeds/rtl9617c/net/msd_lite/Makefile" ] && MSD_OK=1
 if [ -f "$IPTV_MK" ]; then
-  if grep -q ' +msd_lite' "$IPTV_MK"; then
-    sed -i 's/ +msd_lite//g' "$IPTV_MK"
-    echo "  stripped ghost msd_lite from IPTV v2 DEPENDS"
+  if [ "$MSD_OK" -eq 1 ]; then
+    echo "  OK   msd_lite vendored in rtl9617c feed; conditional dep is valid"
+  else
+    if grep -q ' +msd_lite' "$IPTV_MK"; then
+      sed -i 's/ +msd_lite//g' "$IPTV_MK"
+      echo "  stripped ghost msd_lite from IPTV v2 DEPENDS (not vendored)"
+    fi
+    ! grep -q 'msd_lite' "$IPTV_MK" \
+      || { echo "::error::msd_lite 幽灵依赖未清除，apk 选包会失败"; exit 1; }
   fi
-  ! grep -q 'msd_lite' "$IPTV_MK" \
-    || { echo "::error::msd_lite 幽灵依赖未清除，apk 选包会失败"; exit 1; }
   grep -q 'rtl9617c-iptv-msd' "$IPTV_MK" \
     || { echo "::error::IPTV v2 丢了内置 msd 依赖"; exit 1; }
-  echo "  OK   IPTV v2 依赖已净化（保留 rtl9617c-iptv-msd/rtp2httpd/udpxy）"
+  echo "  OK   IPTV v2 依赖校验通过（保留 rtl9617c-iptv-msd/rtp2httpd/udpxy）"
 else
-  echo "::warning::IPTV v2 Makefile not found; skip ghost-dep fixup"
+  echo "::warning::IPTV v2 Makefile not found; skip msd_lite dep fixup"
 fi
 
 echo "STEP: fix feed file permissions"

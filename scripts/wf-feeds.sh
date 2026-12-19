@@ -81,31 +81,34 @@ fi
 echo "STEP: feeds install -a"
 ./scripts/feeds install -a
 
-echo "STEP: pin pon-control Rust toolchain to rustup (r16 CI E0463 fix v2)"
+echo "STEP: pin pon-control Rust toolchain to rustup (r16 CI E0463 fix v3)"
 # crysister/rtl9617c-pon-control r16 (fc9d502f) bug: RTL9617C_CARGO?= is a
 # recursive variable — at parse time it resolves to rustup (~/.cargo), so
 # PKG_BUILD_DEPENDS:=rust/host is skipped; at compile time staging cargo exists
-# (rust/host built for other deps) so RUSTC resolves to staging rustc which has
-# NO aarch64-unknown-linux-musl std, while rustup target add installs into
-# ~/.rustup -> error[E0463] can't find crate for `core`.
-# CI runner rustup already has the musl target ('rust-std ... up to date').
-# Pin CARGO/RUSTC to rustup with := (immediate) to override the recursive ?=,
-# and USE_HOST_RUST:=0 to avoid pulling/using the targetless rust/host.
+# so RUSTC resolves to staging rustc which has NO aarch64-unknown-linux-musl std,
+# while rustup target add installs into ~/.rustup -> error[E0463] core crate.
+# CI runner rustup already has the musl target. Pin CARGO/RUSTC to rustup with
+# := (immediate) to override the recursive ?=; USE_HOST_RUST:=0 to avoid the
+# targetless rust/host.
+# IMPORTANT(v3): DO NOT pin RTL9617C_CARGO_HOME here. Upstream line 10 uses a
+# recursive ?= that resolves DL_DIR correctly at Build/Compile time; pinning it
+# at the top (before include rules.mk) made DL_DIR empty -> mkdir -p "/cargo"
+# -> Permission denied (v2 failure). Leave CARGO_HOME to upstream.
 PON_MK="feeds/rtl9617c/rtl9617c-pon-control/Makefile"
 if [ -f "$PON_MK" ]; then
-  # Remove any prior v1 pin lines, then inject v2 pins at top (after nothing).
+  # Clean every historical pin, then inject only the two necessary := pins.
   sed -i '/^RTL9617C_USE_HOST_RUST:=/d; /^RTL9617C_CARGO:=/d; /^RTL9617C_CARGO_HOME:=/d' "$PON_MK"
   sed -i '1i RTL9617C_USE_HOST_RUST:=0' "$PON_MK"
-  sed -i '1i RTL9617C_CARGO_HOME:=$(DL_DIR)/cargo' "$PON_MK"
   sed -i '1i RTL9617C_CARGO:=$(HOME)/.cargo/bin/cargo' "$PON_MK"
-  # Assert the pins are in place (immediate-assignment form).
+  # Assert pins present and NO hardcoded CARGO_HOME pin.
   grep -q '^RTL9617C_CARGO:=$(HOME)/.cargo/bin/cargo' "$PON_MK" \
     && grep -q '^RTL9617C_USE_HOST_RUST:=0' "$PON_MK" \
+    && ! grep -q '^RTL9617C_CARGO_HOME:=' "$PON_MK" \
     || { echo "::error::pon-control rustup toolchain pin failed"; exit 1; }
-  # Sanity: rustup must exist and have the musl target installed.
+  # Sanity: rustup rustc must exist at ~/.cargo/bin/rustc.
   [ -x "$HOME/.cargo/bin/rustc" ] \
     || { echo "::error::rustup rustc not found at ~/.cargo/bin/rustc"; exit 1; }
-  echo "  OK   pon-control: pinned CARGO/RUSTC to rustup, USE_HOST_RUST:=0"
+  echo "  OK   pon-control: pinned CARGO/RUSTC to rustup, CARGO_HOME left to upstream"
 else
   echo "::warning::pon-control Makefile not found (older baseline); skip rust fixup"
 fi

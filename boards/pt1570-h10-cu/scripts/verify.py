@@ -318,8 +318,8 @@ for name in ("regulatory.db", "regulatory.db.p7s", "rtw89/rtw8852c_fw.bin"):
           "no base-files firmware conflict: " + name)
 
 # 13) 预置 wireless overlay（个性化保留项）。
-check("option channel '36'" in wireless and "option htmode 'HE80'" in wireless,
-      "wireless overlay pins 5G to non-DFS channel 36 / HE80")
+check("option channel '36'" in wireless and "option htmode 'HE160'" in wireless,
+      "wireless overlay pins 5G to non-DFS channel 36 / HE160")
 check("option channel '6'" in wireless and "option htmode 'HE40'" in wireless,
       "wireless overlay pins 2.4G to channel 6 / HE40")
 check(wireless.count("option network 'lan'") >= 2,

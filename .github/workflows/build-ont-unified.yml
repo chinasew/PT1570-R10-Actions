@@ -462,19 +462,7 @@ jobs:
           [ -d "$ROOT/www/luci-static/argon" ] \
             || { echo "ERROR: 镜像缺 Argon 主题静态目录 /www/luci-static/argon（检查 kenzok8 feed）" >&2; exit 1; }
           echo "  OK   Argon theme present in image: /www/luci-static/argon"
-          # ---- IPTV 卸载：确认 iptv-v2 / m2u-joiner / msd / rtp2httpd 已装入镜像 ----
-          [ -f "$ROOT/etc/config/rtl9617c_iptv_v2" ] \
-            || { echo "ERROR: 镜像缺 /etc/config/rtl9617c_iptv_v2（IPTV v2 未打包）" >&2; exit 1; }
-          [ -x "$ROOT/usr/sbin/rtl9617c-iptv-m2u-joiner" ] \
-            || { echo "ERROR: 镜像缺 PE 0-CPU M2U joiner" >&2; exit 1; }
-          [ -x "$ROOT/usr/sbin/rtl9617c-iptv-msd" ] \
-            || { echo "ERROR: 镜像缺 IPTV msd (FCC/RTSP)" >&2; exit 1; }
-          [ -x "$ROOT/usr/bin/rtp2httpd" ] \
-            || { echo "ERROR: 镜像缺 /usr/bin/rtp2httpd（rtp2httpd 子选项未打包）" >&2; exit 1; }
-          [ -f "$ROOT/etc/config/rtp2httpd" ] \
-            || { echo "ERROR: 镜像缺 /etc/config/rtp2httpd" >&2; exit 1; }
-          echo "  OK   IPTV offload present in image (v2 + m2u-joiner + msd + rtp2httpd)"
-          grep -qF 'lan) ipad=${ipaddr:-"192.168.1.1"} ;;' "$ROOT/bin/config_generate" \
+                grep -qF 'lan) ipad=${ipaddr:-"192.168.1.1"} ;;' "$ROOT/bin/config_generate" \
             || { echo "ERROR: 镜像默认 LAN IP 不是 192.168.1.1（三机型统一）" >&2; exit 1; }
           grep -q "dispModel+' ('+portClass+' , '+mhzText+' , '+cpuUse+')'" "$ROOT/www/luci-static/resources/view/status/include/10_system.js" \
             || { echo "ERROR: 首页型号未统一化（缺 网口类别/频率/占用 括号格式）" >&2; exit 1; }

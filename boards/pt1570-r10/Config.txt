@@ -19,11 +19,6 @@ CONFIG_PACKAGE_fitblk=y
 CONFIG_PACKAGE_rtl9617c-pon-control=y
 CONFIG_PACKAGE_luci-app-rtl9617c-pon=y
 CONFIG_PACKAGE_luci-app-rtl9617c-pe=y
-# ---- IPTV 卸载（PE 0-CPU M2U 硬件组播 + msd FCC/RTSP + rtp2httpd Web 播放器 + omcproxy L3 多播）----
-CONFIG_PACKAGE_luci-app-rtl9617c-iptv-v2=y
-CONFIG_PACKAGE_luci-app-rtl9617c-iptv-v2_WITH_RTP2HTTPD=y
-CONFIG_PACKAGE_luci-app-rtl9617c-iptv-v2_WITH_OMCPROXY=y
-CONFIG_PACKAGE_rtp2httpd=y
 # ---- QoS v2（与 luci-app-rtl9617c-qos v1 CONFLICTS，不可同时选）----
 CONFIG_PACKAGE_luci-app-rtl9617c-qos-v2=y
 CONFIG_PACKAGE_luci-i18n-rtl9617c-qos-v2-zh-cn=y
@@ -87,3 +82,7 @@ CONFIG_PACKAGE_wifi-scripts=y
 CONFIG_WIFI_SCRIPTS_UCODE=y
 CONFIG_PACKAGE_iw=y
 CONFIG_PACKAGE_wireless-tools=y
+
+# ---- tproxy/socket：PassWall 透明代理依赖（2026-12-21 用户要求新增）----
+CONFIG_PACKAGE_kmod-nft-tproxy=y
+CONFIG_PACKAGE_kmod-nft-socket=y

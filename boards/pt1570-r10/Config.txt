@@ -43,7 +43,7 @@ CONFIG_PACKAGE_luci-app-firewall=y
 CONFIG_PACKAGE_uhttpd=y
 CONFIG_PACKAGE_uhttpd-mod-ubus=y
 CONFIG_PACKAGE_firewall4=y
-CONFIG_PACKAGE_dnsmasq=y
+CONFIG_PACKAGE_dnsmasq-full=y
 # ---- fullcone NAT（三机型统一；内核模块 + 上游 firewall4 patch）----
 CONFIG_PACKAGE_kmod-nft-fullcone=y
 # ---- Argon / 简体中文 ----
@@ -86,3 +86,13 @@ CONFIG_PACKAGE_wireless-tools=y
 # ---- tproxy/socket：PassWall 透明代理依赖（2026-12-21 用户要求新增）----
 CONFIG_PACKAGE_kmod-nft-tproxy=y
 CONFIG_PACKAGE_kmod-nft-socket=y
+
+# ---- PassWall 全套编进固件（2026-12-21）：依赖内核模块一次补全 ----
+CONFIG_PACKAGE_luci-app-passwall=y
+CONFIG_PACKAGE_luci-i18n-passwall-zh-cn=y
+CONFIG_PACKAGE_xray-core=y
+CONFIG_PACKAGE_kmod-nft-nat=y
+CONFIG_PACKAGE_kmod-nf-reject=y
+CONFIG_PACKAGE_kmod-nf-reject6=y
+CONFIG_PACKAGE_kmod-inet-diag=y
+CONFIG_PACKAGE_kmod-netlink-diag=y

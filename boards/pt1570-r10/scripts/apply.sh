@@ -198,7 +198,7 @@ echo "  injected shared rc.button/lights_toggle (LED only; upstream rfkill untou
 # 3b) wpad-mbedtls：官方 profile 显式列 wpad-mbedtls，而本仓库 Config.txt 固定
 #     wpad-openssl；wpad-* 互相 PROVIDES/CONFLICTS，同时入选会让镜像组装冲突。
 #     保留已实机验证的 wpad-openssl，剥离 mbedtls 变体（Config.txt 仍负责选包）。
-sed -i -E 's/(^|[[:space:]])(tc|mtr|conntrack-tools|wpad-mbedtls)([[:space:]]|$)/ /g' "$IMG_DIR/Makefile"
+sed -i -E 's/(^|[[:space:]])(tc|mtr|conntrack-tools|wpad-mbedtls|luci-app-rtl9617c-iptv-v2|luci-i18n-rtl9617c-iptv-v2-zh-cn|rtl9617c-iptv-m2u-joiner|rtl9617c-iptv-msd|rtp2httpd|udpxy|msd_lite|omcproxy)([[:space:]]|$)/ /g' "$IMG_DIR/Makefile"
 ! grep -qE '[[:space:]](tc|mtr|conntrack-tools|wpad-mbedtls)([[:space:]]|$)' "$IMG_DIR/Makefile" \
   || { echo "ERROR: profile 包卫生失败（tc/mtr/conntrack-tools/wpad-mbedtls 仍在）" >&2; exit 1; }
 grep -q 'kmod-rtl9617c-wfo' "$IMG_DIR/Makefile" \

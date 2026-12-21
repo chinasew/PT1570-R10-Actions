@@ -49,6 +49,9 @@ IPTV_FEED="$GITHUB_WORKSPACE/feeds/iptvextra"
 if ! grep -q '^src-link iptvextra ' feeds.conf.default; then
   echo "src-link iptvextra $IPTV_FEED" >> feeds.conf.default
 fi
+echo "STEP: ensure passwall feeds"
+grep -q '^src-git passwall_packages ' feeds.conf.default || echo 'src-git passwall_packages https://github.com/xiaorouji/openwrt-passwall-packages.git' >> feeds.conf.default
+grep -q '^src-git passwall_luci ' feeds.conf.default || echo 'src-git passwall_luci https://github.com/xiaorouji/openwrt-passwall.git' >> feeds.conf.default
 echo "STEP: feeds update -a"
 ./scripts/feeds update -a
 echo "STEP: verify luci-theme-argon feed package present"

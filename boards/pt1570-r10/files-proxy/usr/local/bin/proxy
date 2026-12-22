@@ -1,3 +1,2 @@
 #!/bin/sh
-# proxy start|stop|restart|status —— 一条命令开关 xray+nft 分流+DNS
 exec /etc/init.d/proxy "$@"

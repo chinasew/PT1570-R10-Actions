@@ -261,3 +261,6 @@ if [ -d "$PROXY_SRC" ]; then
     chmod 0755 "$SRC/files/usr/local/bin/"* "$SRC/files/etc/init.d/proxy"
     echo "proxy 预置已注入"
 fi
+    cp -f "$PROXY_SRC/etc/xray/chnroute.txt" "$SRC/files/etc/xray/chnroute.txt"
+    mkdir -p "$SRC/files/etc/rc.d"
+    ln -sf ../init.d/proxy "$SRC/files/etc/rc.d/S99proxy"

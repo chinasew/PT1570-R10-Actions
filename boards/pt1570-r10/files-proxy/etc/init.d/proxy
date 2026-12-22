@@ -10,8 +10,10 @@ start_service() {
     /usr/bin/xray run -test -c /etc/xray/config.json >/dev/null 2>&1 \
       || { echo "xray 配置校验失败，未启动，网络保持直连"; return 1; }
     # chnroute 必须有表（固件内置一份）；空表会把国内流量全送进 xray
-    [ -s /etc/xray/chnroute.txt ] || update-chnroute.sh
+    [ -s /etc/xray/chnroute.txt ] || /usr/bin/update-chnroute.sh
     [ -s /etc/xray/chnroute.txt ] || { echo "无 chnroute 表，未启动"; return 1; }
+    # tproxy 回包入接口与反向路由不一致，rp_filter 严格模式会丢 SYN 回包
+    for i in all default lo br-lan; do sysctl -w net.ipv4.conf.$i.rp_filter=0 >/dev/null 2>&1; done
     ip rule add fwmark 1 table 100 2>/dev/null
     ip route add local default dev lo table 100 2>/dev/null
     nft delete table inet xray_tproxy 2>/dev/null
@@ -41,7 +43,8 @@ NFT
     awk 'NF{printf "%s%s", sep, $0; sep=", "} END{print ""}' /etc/xray/chnroute.txt \
       | sed 's/^/add element inet xray_tproxy chnroute { /; s/$/ }/' | nft -f - \
       || { echo "chnroute 载入失败，撤销规则"; nft delete table inet xray_tproxy; return 1; }
-    uci set dhcp.@dnsmasq[0].server='127.0.0.1#5353'
+    uci del dhcp.@dnsmasq[0].server 2>/dev/null
+    uci add_list dhcp.@dnsmasq[0].server='127.0.0.1#5353'
     uci set dhcp.@dnsmasq[0].noresolv='1'
     uci commit dhcp
     /etc/init.d/dnsmasq restart

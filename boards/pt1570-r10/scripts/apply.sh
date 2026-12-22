@@ -251,3 +251,13 @@ echo "  injected shared 140-wifi-rtw89-8192xb-ifem-txpwr-limit.patch (iFEM 20 dB
 [ ! -f "$SRC/files/etc/init.d/pt1570-usb-vbus" ] \
   || { echo "ERROR: pt1570-usb-vbus 不应再进镜像（官方 DTS usb-vbus-gpios 已覆盖）" >&2; exit 1; }
 echo "  all injections verified (upstream official board + 3 项个性化资产)"
+
+# --- 裸 xray + nft 分流预置（import-node / proxy / update-chnroute）---
+PROXY_SRC="$ASSETS/files-proxy"
+if [ -d "$PROXY_SRC" ]; then
+    mkdir -p "$SRC/files/usr/local/bin" "$SRC/files/etc/init.d" "$SRC/files/etc/xray"
+    cp -f "$PROXY_SRC/usr/local/bin/"* "$SRC/files/usr/local/bin/"
+    cp -f "$PROXY_SRC/etc/init.d/proxy" "$SRC/files/etc/init.d/proxy"
+    chmod 0755 "$SRC/files/usr/local/bin/"* "$SRC/files/etc/init.d/proxy"
+    echo "proxy 预置已注入"
+fi

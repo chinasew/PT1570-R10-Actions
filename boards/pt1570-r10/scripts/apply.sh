@@ -252,22 +252,10 @@ echo "  injected shared 140-wifi-rtw89-8192xb-ifem-txpwr-limit.patch (iFEM 20 dB
   || { echo "ERROR: pt1570-usb-vbus 不应再进镜像（官方 DTS usb-vbus-gpios 已覆盖）" >&2; exit 1; }
 echo "  all injections verified (upstream official board + 3 项个性化资产)"
 
-# --- 裸 xray + nft 分流预置（import-node / proxy / update-chnroute）---
-PROXY_SRC="$ASSETS/files-proxy"
-if [ -d "$PROXY_SRC" ]; then
-    mkdir -p "$SRC/files/usr/bin" "$SRC/files/etc/init.d" "$SRC/files/etc/xray" "$SRC/files/etc/rc.d" "$SRC/files/etc/uci-defaults"
-    cp -f "$PROXY_SRC/usr/local/bin/"* "$SRC/files/usr/bin/"
-    cp -f "$PROXY_SRC/etc/init.d/proxy" "$SRC/files/etc/init.d/proxy"
-    cp -f "$PROXY_SRC/etc/xray/chnroute.txt" "$SRC/files/etc/xray/chnroute.txt"
-    chmod 0755 "$SRC/files/usr/bin/"* "$SRC/files/etc/init.d/proxy"
-    ln -sf ../init.d/proxy "$SRC/files/etc/rc.d/S99proxy"
-    # 首启：删 xray-core 自带服务（只留二进制，proxy 服务统一管，避免双进程抢端口）；
-    # 关 LAN IPv6 下发（分流只管 v4，客户端拿公网 v6 会优先走 v6 全挂；上行 v6 保留）；
-    # aria2 下载目录与 samba 共享指向 USB 挂载点。
-    cat > "$SRC/files/etc/uci-defaults/99-proxy-setup" <<'EOS'
+# --- USB 下载 + SMB 首启默认（无代理：无 xray/proxy/nft 分流/DNS 改写）---
+mkdir -p "$SRC/files/etc/uci-defaults"
+cat > "$SRC/files/etc/uci-defaults/99-usb-setup" <<'EOS'
 #!/bin/sh
-/etc/init.d/xray disable 2>/dev/null
-rm -f /etc/rc.d/S*xray /etc/init.d/xray
 uci set dhcp.lan.ra='disabled'
 uci set dhcp.lan.dhcpv6='disabled'
 uci set dhcp.lan.ndp='disabled'
@@ -285,6 +273,5 @@ uci set samba4.@sambashare[-1].guest_ok='yes'
 uci commit samba4 2>/dev/null
 exit 0
 EOS
-    chmod 0755 "$SRC/files/etc/uci-defaults/99-proxy-setup"
-    echo "proxy 预置已注入（usr/bin + 首启设置）"
-fi
+chmod 0755 "$SRC/files/etc/uci-defaults/99-usb-setup"
+echo "  usb 首启设置已注入（aria2/samba/LAN v6 关）"

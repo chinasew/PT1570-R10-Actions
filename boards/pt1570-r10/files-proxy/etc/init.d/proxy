@@ -5,6 +5,13 @@ STOP=10
 USE_PROCD=1
 
 start_service() {
+    # 自愈（保留配置刷机时 uci-defaults 可能不跑，不能依赖首启）：
+    # 禁用 xray-core 自带服务防双进程抢端口；关 LAN IPv6 下发防客户端走 v6 绕过分流
+    if [ -e /etc/init.d/xray ]; then /etc/init.d/xray disable 2>/dev/null; rm -f /etc/rc.d/S*xray; fi
+    if [ "$(uci -q get dhcp.lan.ra)" != "disabled" ]; then
+        uci set dhcp.lan.ra='disabled'; uci set dhcp.lan.dhcpv6='disabled'; uci set dhcp.lan.ndp='disabled'
+        uci commit dhcp
+    fi
     [ -f /etc/xray/config.json ] || { echo "无节点配置，先 import-node.sh 导入"; return 1; }
     # 配置先验：坏配置不许动 nft/DNS，避免全屋 DNS 死（2026-12-21 教训）
     /usr/bin/xray run -test -c /etc/xray/config.json >/dev/null 2>&1 \

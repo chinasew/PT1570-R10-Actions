@@ -28,7 +28,7 @@ for v in UUID HOST PORT PBK SNI; do
 done
 case "$PORT" in *[!0-9]*) echo "端口非法，未导入"; exit 1;; esac
 mkdir -p /etc/xray
-TMP=/etc/xray/config.json.new
+TMP=/etc/xray/config.new.json
 cat > "$TMP" <<EOF
 {
   "log": {"loglevel": "warning", "access": "none"},
@@ -67,7 +67,7 @@ cat > "$TMP" <<EOF
     {"type": "field", "ip": ["geoip:private"], "outboundTag": "direct"},
     {"type": "field", "domain": ["geosite:cn"], "outboundTag": "direct"},
     {"type": "field", "ip": ["geoip:cn"], "outboundTag": "direct"},
-    {"type": "field", "outboundTag": "proxy"}
+    {"type": "field", "network": "tcp,udp", "outboundTag": "proxy"}
   ]}
 }
 

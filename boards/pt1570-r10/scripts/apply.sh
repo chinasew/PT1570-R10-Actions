@@ -252,22 +252,18 @@ echo "  injected shared 140-wifi-rtw89-8192xb-ifem-txpwr-limit.patch (iFEM 20 dB
   || { echo "ERROR: pt1570-usb-vbus 不应再进镜像（官方 DTS usb-vbus-gpios 已覆盖）" >&2; exit 1; }
 echo "  all injections verified (upstream official board + 3 项个性化资产)"
 
-# --- USB 下载 + SMB 首启默认（仅 aria2/samba，不改网络）---
+# --- USB SMB 首启默认（仅 samba，不改网络）---
 mkdir -p "$SRC/files/etc/uci-defaults"
 cat > "$SRC/files/etc/uci-defaults/99-usb-setup" <<'EOS'
 #!/bin/sh
-mkdir -p /mnt/sda1/downloads
-uci set aria2.main.dir='/mnt/sda1/downloads' 2>/dev/null
-uci set aria2.main.rpc_listen_all='false' 2>/dev/null
-uci commit aria2 2>/dev/null
 uci -q delete samba4.@sambashare[0]
 uci add samba4 sambashare >/dev/null
 uci set samba4.@sambashare[-1].name='USB'
 uci set samba4.@sambashare[-1].path='/mnt/sda1'
 uci set samba4.@sambashare[-1].read_only='no'
-uci set samba4.@sambashare[-1].guest_ok='yes'
+uci set samba4.@sambashare[-1].guest_ok='no'
 uci commit samba4 2>/dev/null
 exit 0
 EOS
 chmod 0755 "$SRC/files/etc/uci-defaults/99-usb-setup"
-echo "  usb 首启设置已注入（aria2/samba）"
+echo "  usb 首启设置已注入（samba）"

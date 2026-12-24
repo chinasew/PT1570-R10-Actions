@@ -84,11 +84,9 @@ CONFIG_WIFI_SCRIPTS_UCODE=y
 CONFIG_PACKAGE_iw=y
 CONFIG_PACKAGE_wireless-tools=y
 
-# ---- USB 下载 + SMB（aria2 + samba4，NTFS 用内核 ntfs3）----
+# ---- USB SMB（samba4，NTFS 用内核 ntfs3）----
 CONFIG_PACKAGE_kmod-usb-storage-uas=y
 CONFIG_PACKAGE_kmod-fs-ntfs3=y
-CONFIG_PACKAGE_aria2=y
-CONFIG_PACKAGE_luci-app-aria2=y
 CONFIG_PACKAGE_samba4-server=y
 CONFIG_PACKAGE_luci-app-samba4=y
 CONFIG_PACKAGE_wsdd2=y
